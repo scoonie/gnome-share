@@ -32,10 +32,12 @@ jobs:
       - name: Generate Backend Lockfile
         working-directory: ./backend
         run: npm audit fix --package-lock-only --omit=dev --ignore-scripts
+        continue-on-error: true
 
       - name: Generate Frontend Lockfile
         working-directory: ./frontend
         run: npm audit fix --package-lock-only --ignore-scripts
+        continue-on-error: true
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
