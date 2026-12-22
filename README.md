@@ -39,9 +39,10 @@ environment:
 Password attempts are limited to 20 per IP address every 5 minutes. Without this
 setting, all visitors appear to come from the proxy and share one allowance.
 
-Only use it if visitors can't reach port 3000 directly, and the proxy replaces any
-`X-Forwarded-For` header they send, as Traefik does by default. Otherwise they can
-fake their address and get around the limit.
+The proxy has to replace any `X-Forwarded-For` header that visitors send, or they can
+fake their address and get around the limit. Traefik does this unless
+`forwardedHeaders.insecure` is on. Going straight to port 3000 also gets around it, so
+open that port only to the proxy if you can.
 
 If the reverse proxy terminates HTTPS, also enable secure cookies in the admin
 configuration or `config.yaml`:
