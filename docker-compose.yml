@@ -1,6 +1,6 @@
 services:
   gnome-share:
-    image: scoonie/gnome-share # or ghcr.io/scoonie/gnome-share
+    image: ghcr.io/scoonie/gnome-share
     restart: unless-stopped
     ports:
       - 3000:3000
@@ -11,5 +11,12 @@ services:
       - "./data/images:/opt/app/frontend/public/img"
       # - "./config.yaml:/opt/app/config.yaml" # Add this line, if you want to configure gnome-share via config file and not via UI
 
-  # To add ClamAV, to scan your shares for malicious files,
-  # see https://github.com/scoonie/gnome-share/wiki/integrations#clamav-docker-only
+  # Uncomment this to scan uploads for malware. The app looks for a scanner named "clamav".
+  # ClamAV stops at 100 MB by default, so its limits are raised to the app's maximum share size.
+  # clamav:
+  #   image: clamav/clamav
+  #   restart: unless-stopped
+  #   environment:
+  #     - CLAMD_CONF_StreamMaxLength=1000M
+  #     - CLAMD_CONF_MaxFileSize=1000M
+  #     - CLAMD_CONF_MaxScanSize=1000M
