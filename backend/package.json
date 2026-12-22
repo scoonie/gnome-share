@@ -32,7 +32,7 @@
     "argon2": "^0.45.3",
     "archiver": "^8.0.0",
     "body-parser": "^2.3.0",
-    "cache-manager": "^7.2.9",
+    "cache-manager": "^7.2.12",
     "cacheable": "^2.6.0",
     "clamscan": "^2.4.0",
     "class-transformer": "^0.5.1",
