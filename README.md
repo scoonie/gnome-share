@@ -1,14 +1,18 @@
 # Gnome Share
 
 Gnome Share is a small self-hosted file sharing application for personal use. It
-lets you upload files, create expiring share links, protect shares with passwords
-or view limits, and optionally notify recipients by email.
+lets you upload files, create expiring share links, and protect shares with
+passwords or view limits.
+
+Anyone who has a share's link can open it, unless you set a password. The links are
+random, so that they're hard to guess. The app doesn't send emails: you copy the link
+and send it to people yourself.
 
 This project is a fork of
 [Pingvin Share](https://github.com/stonith404/pingvin-share) by
 [stonith404](https://github.com/stonith404). It has been simplified for one
 English-language deployment and intentionally does not include LDAP, S3 storage,
-or permanent shares.
+permanent shares, or emails.
 
 ## Features
 
@@ -16,7 +20,6 @@ or permanent shares.
 - Expiring share links with optional password and maximum-view protection.
 - Reverse shares for collecting files from other people.
 - Admin UI for users, shares, and configuration.
-- Optional SMTP notifications.
 - Optional OAuth/OIDC login and TOTP two-factor authentication.
 - Optional ClamAV scanning when configured.
 
@@ -64,7 +67,7 @@ When a config file is present, UI editing is disabled for those settings.
 
 Requirements:
 
-- Node.js 20 or newer (CI uses Node.js 24)
+- Node.js 24, as in CI
 - npm
 
 Backend:
