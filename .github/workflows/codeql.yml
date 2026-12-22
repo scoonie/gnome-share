@@ -26,8 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # "actions" checks the workflow files in .github/workflows
         # Add more languages here if the project grows (e.g. python, go)
-        language: [ 'javascript-typescript' ]
+        language: [ 'javascript-typescript', 'actions' ]
 
     steps:
       - name: Checkout repository
