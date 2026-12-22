@@ -53,6 +53,8 @@ jobs:
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+          # The default is runtime only, which would miss the build tools
+          fail-on-scopes: runtime, development
 
       - name: Security Audit (production deps)
         if: github.event_name == 'push'
