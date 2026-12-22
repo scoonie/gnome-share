@@ -33,7 +33,6 @@ test("ReverseShareService.create normalizes and dedupes viewer emails", async ()
       shareExpiration: "2-days",
       maxShareSize: 100,
       maxUseCount: 5,
-      sendEmailNotification: false,
       simplified: false,
       publicAccess: true,
       viewerEmails: [

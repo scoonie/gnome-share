@@ -1,6 +1,5 @@
 import { Type } from "class-transformer";
 import {
-  IsEmail,
   IsOptional,
   IsString,
   Length,
@@ -28,9 +27,6 @@ export class CreateShareDTO {
   @MaxLength(512)
   @IsOptional()
   description: string;
-
-  @IsEmail({}, { each: true })
-  recipients: string[];
 
   @ValidateNested()
   @Type(() => ShareSecurityDTO)

@@ -1,8 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client";
 import * as argon from "argon2";
-import * as crypto from "crypto";
-import { EmailService } from "src/email/email.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { FileService } from "../file/file.service";
 import { CreateUserDTO } from "./dto/createUser.dto";
@@ -12,7 +10,6 @@ import { UpdateUserDto } from "./dto/updateUser.dto";
 export class UserService {
   constructor(
     private prisma: PrismaService,
-    private emailService: EmailService,
     private fileService: FileService,
   ) {}
 
@@ -21,16 +18,7 @@ export class UserService {
   }
 
   async create(dto: CreateUserDTO) {
-    let hash: string;
-
-    // The password can be undefined if the user is invited by an admin
-    if (!dto.password) {
-      const randomPassword = crypto.randomUUID();
-      hash = await argon.hash(randomPassword);
-      await this.emailService.sendInviteEmail(dto.email, randomPassword);
-    } else {
-      hash = await argon.hash(dto.password);
-    }
+    const hash = await argon.hash(dto.password);
 
     try {
       return await this.prisma.user.create({
@@ -42,9 +30,8 @@ export class UserService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === "P2002") {
-          const duplicatedField: string = e.meta.target[0];
           throw new BadRequestException(
-            `A user with this ${duplicatedField} already exists`,
+            "A user with this username or email already exists",
           );
         }
       }
@@ -63,9 +50,8 @@ export class UserService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === "P2002") {
-          const duplicatedField: string = e.meta.target[0];
           throw new BadRequestException(
-            `A user with this ${duplicatedField} already exists`,
+            "A user with this username or email already exists",
           );
         }
       }

@@ -19,25 +19,20 @@ import toast from "../../../utils/toast.util";
 
 const showCreateUserModal = (
   modals: ModalsContextProps,
-  smtpEnabled: boolean,
   getUsers: () => void,
 ) => {
   const t = translateOutsideContext();
   return modals.openModal({
     title: t("admin.users.modal.create.title"),
-    children: (
-      <Body modals={modals} smtpEnabled={smtpEnabled} getUsers={getUsers} />
-    ),
+    children: <Body modals={modals} getUsers={getUsers} />,
   });
 };
 
 const Body = ({
   modals,
-  smtpEnabled,
   getUsers,
 }: {
   modals: ModalsContextProps;
-  smtpEnabled: boolean;
   getUsers: () => void;
 }) => {
   const t = useTranslate();
@@ -45,9 +40,8 @@ const Body = ({
     initialValues: {
       username: "",
       email: "",
-      password: undefined,
+      password: "",
       isAdmin: false,
-      setPasswordManually: false,
     },
     validate: yupResolver(
       yup.object().shape({
@@ -57,8 +51,7 @@ const Body = ({
           .min(3, t("common.error.too-short", { length: 3 })),
         password: yup
           .string()
-          .min(8, t("common.error.too-short", { length: 8 }))
-          .optional(),
+          .min(8, t("common.error.too-short", { length: 8 })),
       }),
     ),
   });
@@ -85,25 +78,10 @@ const Body = ({
             label={t("admin.users.modal.create.email")}
             {...form.getInputProps("email")}
           />
-          {smtpEnabled && (
-            <Switch
-              mt="xs"
-              labelPosition="left"
-              label={t("admin.users.modal.create.manual-password")}
-              description={t(
-                "admin.users.modal.create.manual-password.description",
-              )}
-              {...form.getInputProps("setPasswordManually", {
-                type: "checkbox",
-              })}
-            />
-          )}
-          {(form.values.setPasswordManually || !smtpEnabled) && (
-            <PasswordInput
-              label={t("admin.users.modal.create.password")}
-              {...form.getInputProps("password")}
-            />
-          )}
+          <PasswordInput
+            label={t("admin.users.modal.create.password")}
+            {...form.getInputProps("password")}
+          />
           <Switch
             styles={{
               body: {

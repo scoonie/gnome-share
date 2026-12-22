@@ -6,7 +6,6 @@ import {
   NumberInput,
   Select,
   Stack,
-  Switch,
   TagsInput,
   Text,
   Textarea,
@@ -32,8 +31,8 @@ import showCompletedReverseShareModal from "./showCompletedReverseShareModal";
 
 const showCreateReverseShareModal = (
   modals: ModalsContextProps,
-  showSendEmailNotificationOption: boolean,
   maxExpiration: Timespan,
+  maxShareSize: number,
   getReverseShares: () => void,
 ) => {
   const t = translateOutsideContext();
@@ -41,9 +40,9 @@ const showCreateReverseShareModal = (
     title: t("account.reverseShares.modal.title"),
     children: (
       <Body
-        showSendEmailNotificationOption={showSendEmailNotificationOption}
         getReverseShares={getReverseShares}
         maxExpiration={maxExpiration}
+        maxShareSize={maxShareSize}
       />
     ),
   });
@@ -51,12 +50,12 @@ const showCreateReverseShareModal = (
 
 const Body = ({
   getReverseShares,
-  showSendEmailNotificationOption,
   maxExpiration,
+  maxShareSize,
 }: {
   getReverseShares: () => void;
-  showSendEmailNotificationOption: boolean;
   maxExpiration: Timespan;
+  maxShareSize: number;
 }) => {
   const modals = useModals();
   const t = useTranslate();
@@ -67,9 +66,8 @@ const Body = ({
     initialValues: {
       name: "",
       description: "",
-      maxShareSize: 1073741824,
+      maxShareSize: Math.min(1073741824, maxShareSize),
       maxUseCount: 10,
-      sendEmailNotification: false,
       expiration_num: 14,
       expiration_unit: "-days",
       viewerEmails: [] as string[],
@@ -114,7 +112,6 @@ const Body = ({
         values.expiration_num + values.expiration_unit,
         values.maxShareSize,
         values.maxUseCount,
-        values.sendEmailNotification,
         true,
         false,
         values.name,
@@ -235,19 +232,6 @@ const Body = ({
             description={t("account.reverseShares.modal.max-use.description")}
             {...form.getInputProps("maxUseCount")}
           />
-          {showSendEmailNotificationOption && (
-            <Switch
-              mt="xs"
-              labelPosition="left"
-              label={t("account.reverseShares.modal.send-email")}
-              description={t(
-                "account.reverseShares.modal.send-email.description",
-              )}
-              {...form.getInputProps("sendEmailNotification", {
-                type: "checkbox",
-              })}
-            />
-          )}
           <Checkbox
             mt="xs"
             label={t("account.reverseShares.modal.show-advanced")}

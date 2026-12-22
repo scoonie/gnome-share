@@ -14,7 +14,6 @@ import * as path from "path";
 import dayjs, { ManipulateType } from "dayjs";
 import { ClamScanService } from "src/clamscan/clamscan.service";
 import { ConfigService } from "src/config/config.service";
-import { EmailService } from "src/email/email.service";
 import { FileService } from "src/file/file.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { ReverseShareService } from "src/reverseShare/reverseShare.service";
@@ -30,7 +29,6 @@ export class ShareService {
     private prisma: PrismaService,
     private config: ConfigService,
     private fileService: FileService,
-    private emailService: EmailService,
     private jwtService: JwtService,
     private reverseShareService: ReverseShareService,
     private clamScanService: ClamScanService,
@@ -95,11 +93,6 @@ export class ShareService {
         expiration: expirationDate,
         creator: { connect: user ? { id: user.id } : undefined },
         security: { create: share.security },
-        recipients: {
-          create: share.recipients
-            ? share.recipients.map((email) => ({ email }))
-            : [],
-        },
       },
     });
 
@@ -118,6 +111,7 @@ export class ShareService {
     return shareTuple;
   }
 
+  /** Returns false if the files changed in the meantime and the zip was discarded */
   async createZip(shareId: string) {
     const safeShareId = path.basename(shareId);
     const rootDir = path.resolve(SHARE_DIRECTORY);
@@ -171,6 +165,17 @@ export class ShareService {
         archive.finalize().catch(onError);
       });
 
+      // Making a big zip takes a while. If the share was edited meanwhile, a file
+      // that was removed must not end up in the zip.
+      const currentFiles = await this.prisma.file.findMany({
+        where: { shareId },
+      });
+      const ids = new Set(currentFiles.map((file) => file.id));
+      if (ids.size !== files.length || !files.every(({ id }) => ids.has(id))) {
+        await fs.promises.rm(tempArchivePath, { force: true });
+        return false;
+      }
+
       try {
         await fs.promises.rename(tempArchivePath, archivePath);
       } catch (err) {
@@ -206,17 +211,13 @@ export class ShareService {
       });
       throw err;
     }
+    return true;
   }
 
   async complete(id: string, reverseShareToken?: string) {
     const share = await this.prisma.share.findUnique({
       where: { id },
-      include: {
-        files: true,
-        recipients: true,
-        creator: true,
-        reverseShare: { include: { creator: true } },
-      },
+      include: { files: true, reverseShare: true },
     });
 
     if (await this.isShareCompleted(id))
@@ -230,7 +231,7 @@ export class ShareService {
     // Asynchronously create a zip of all files
     if (share.files.length > 1)
       this.createZip(id)
-        .then(() => this.markZipReady(id))
+        .then((isPublished) => isPublished && this.markZipReady(id))
         .catch(async (err) => {
           this.logger.error(
             `Failed to create zip for share ${id}: ${err instanceof Error ? err.message : err}`,
@@ -245,29 +246,6 @@ export class ShareService {
               ),
             );
         });
-
-    // Send email for each recipient
-    for (const recipient of share.recipients) {
-      await this.emailService.sendMailToShareRecipients(
-        recipient.email,
-        share.id,
-        share.creator,
-        share.description,
-        share.expiration,
-      );
-    }
-
-    const notifyReverseShareCreator = share.reverseShare
-      ? this.config.get("smtp.enabled") &&
-        share.reverseShare.sendEmailNotification
-      : undefined;
-
-    if (notifyReverseShareCreator) {
-      await this.emailService.sendMailToReverseShareCreator(
-        share.reverseShare.creator.email,
-        share.id,
-      );
-    }
 
     // Check if any file is malicious with ClamAV
     this.clamScanService.checkAndRemove(share.id).catch((err) => {
@@ -284,15 +262,10 @@ export class ShareService {
       });
     }
 
-    const updatedShare = await this.prisma.share.update({
+    return this.prisma.share.update({
       where: { id },
       data: { uploadLocked: true },
     });
-
-    return {
-      ...updatedShare,
-      notifyReverseShareCreator,
-    };
   }
 
   async revertComplete(id: string) {
@@ -337,14 +310,13 @@ export class ShareService {
       orderBy: {
         expiration: "desc",
       },
-      include: { recipients: true, files: true, security: true },
+      include: { files: true, security: true },
     });
 
     return shares.map((share) => {
       return {
         ...share,
         size: share.files.reduce((acc, file) => acc + file.size, 0),
-        recipients: share.recipients.map((recipients) => recipients.email),
         security: {
           maxViews: share.security?.maxViews,
           passwordProtected: !!share.security?.password,

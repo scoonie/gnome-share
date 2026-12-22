@@ -20,7 +20,6 @@ import AdminConfigInput from "../../../components/admin/configuration/AdminConfi
 import ConfigurationHeader from "../../../components/admin/configuration/ConfigurationHeader";
 import ConfigurationNavBar from "../../../components/admin/configuration/ConfigurationNavBar";
 import LogoConfigInput from "../../../components/admin/configuration/LogoConfigInput";
-import TestEmailButton from "../../../components/admin/configuration/TestEmailButton";
 import CenterLoader from "../../../components/core/CenterLoader";
 import useConfig from "../../../hooks/config.hook";
 import useTranslate from "../../../hooks/useTranslate.hook";
@@ -47,7 +46,7 @@ export default function AppShellDemo() {
   const [logo, setLogo] = useState<File | null>(null);
 
   const isEditingAllowed = (): boolean => {
-    return !configVariables || configVariables[0].allowEdit;
+    return !configVariables?.length || configVariables[0].allowEdit;
   };
 
   const saveConfigVariables = async () => {
@@ -194,12 +193,6 @@ export default function AppShellDemo() {
                   )}
                 </Stack>
                 <Group mt="lg" justify="flex-end">
-                  {categoryId == "smtp" && (
-                    <TestEmailButton
-                      configVariablesChanged={updatedConfigVariables.length != 0}
-                      saveConfigVariables={saveConfigVariables}
-                    />
-                  )}
                   <Button onClick={saveConfigVariables}>
                     <FormattedMessage id="common.button.save" />
                   </Button>

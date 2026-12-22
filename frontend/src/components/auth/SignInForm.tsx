@@ -131,13 +131,6 @@ const SignInForm = ({ redirectPath }: { redirectPath: string }) => {
               mt="md"
               {...form.getInputProps("password")}
             />
-            {config.get("smtp.enabled") && (
-              <Group justify="flex-end" mt="xs">
-                <Anchor component={Link} href="/auth/resetPassword" size="xs">
-                  <FormattedMessage id="resetPassword.title" />
-                </Anchor>
-              </Group>
-            )}
             <Button fullWidth mt="xl" type="submit">
               <FormattedMessage id="signin.button.submit" />
             </Button>

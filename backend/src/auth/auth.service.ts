@@ -2,16 +2,12 @@ import {
   BadRequestException,
   ForbiddenException,
   forwardRef,
-  HttpException,
-  HttpStatus,
   Inject,
   Injectable,
   InternalServerErrorException,
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { CACHE_MANAGER } from "@nestjs/cache-manager";
-import { Cache } from "cache-manager";
 import { JwtService } from "@nestjs/jwt";
 import type { User } from "../generated/prisma/client";
 import { Prisma } from "../generated/prisma/client";
@@ -19,7 +15,6 @@ import * as argon from "argon2";
 import { Request, Response } from "express";
 import dayjs, { ManipulateType } from "dayjs";
 import { ConfigService } from "src/config/config.service";
-import { EmailService } from "src/email/email.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { OAuthService } from "../oauth/oauth.service";
 import { GenericOidcProvider } from "../oauth/provider/genericOidc.provider";
@@ -34,10 +29,8 @@ export class AuthService {
     private prisma: PrismaService,
     private jwtService: JwtService,
     private config: ConfigService,
-    private emailService: EmailService,
     private userService: UserService,
     @Inject(forwardRef(() => OAuthService)) private oAuthService: OAuthService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
   private readonly logger = new Logger(AuthService.name);
 
@@ -65,9 +58,8 @@ export class AuthService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code == "P2002") {
-          const duplicatedField: string = e.meta.target[0];
           throw new BadRequestException(
-            `A user with this ${duplicatedField} already exists`,
+            "A user with this username or email already exists",
           );
         }
       }
@@ -122,78 +114,6 @@ export class AuthService {
     const accessToken = await this.createAccessToken(user, refreshTokenId);
 
     return { accessToken, refreshToken };
-  }
-
-  async requestResetPassword(email: string) {
-    if (this.config.get("oauth.disablePassword"))
-      throw new ForbiddenException("Password sign in is disabled");
-
-    // Per-email rate limit (in addition to the per-IP throttle on the
-    // controller). The per-IP limit alone lets an attacker spam the same
-    // address from many IPs; this caps a single email at 3 reset requests
-    // per 5 minutes regardless of source IP.
-    const RESET_LIMIT = 3;
-    const RESET_WINDOW_MS = 5 * 60 * 1000;
-    const normalizedEmail = email.trim().toLowerCase();
-    const key = `pwreset:${normalizedEmail}`;
-    // NOTE: This get()+set() counter is best-effort and not strictly atomic;
-    // under heavy concurrent load a small number of requests above RESET_LIMIT
-    // can slip through. The per-IP throttle on the controller bounds the
-    // worst case. If we later move to a dedicated Redis cache store we should
-    // switch this to an atomic INCR + EXPIRE.
-    const current = (await this.cacheManager.get<number>(key)) ?? 0;
-    if (current >= RESET_LIMIT) {
-      throw new HttpException(
-        "Too many password reset requests for this email. Please try again later.",
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-    await this.cacheManager.set(key, current + 1, RESET_WINDOW_MS);
-
-    const user = await this.prisma.user.findFirst({
-      where: { email },
-      include: { resetPasswordToken: true },
-    });
-
-    if (!user) return;
-
-    // Delete old reset password token
-    if (user.resetPasswordToken) {
-      await this.prisma.resetPasswordToken.delete({
-        where: { token: user.resetPasswordToken.token },
-      });
-    }
-
-    const { token } = await this.prisma.resetPasswordToken.create({
-      data: {
-        expiresAt: dayjs().add(1, "hour").toDate(),
-        user: { connect: { id: user.id } },
-      },
-    });
-
-    this.emailService.sendResetPasswordEmail(user.email, token);
-  }
-
-  async resetPassword(token: string, newPassword: string) {
-    if (this.config.get("oauth.disablePassword"))
-      throw new ForbiddenException("Password sign in is disabled");
-
-    const user = await this.prisma.user.findFirst({
-      where: { resetPasswordToken: { token } },
-    });
-
-    if (!user) throw new BadRequestException("Token invalid or expired");
-
-    const newPasswordHash = await argon.hash(newPassword);
-
-    await this.prisma.resetPasswordToken.delete({
-      where: { token },
-    });
-
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: { password: newPasswordHash },
-    });
   }
 
   async updatePassword(user: User, newPassword: string, oldPassword?: string) {

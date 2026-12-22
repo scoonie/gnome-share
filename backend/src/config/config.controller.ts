@@ -16,11 +16,9 @@ import "multer";
 import { SkipThrottle } from "@nestjs/throttler";
 import { AdministratorGuard } from "src/auth/guard/isAdmin.guard";
 import { JwtGuard } from "src/auth/guard/jwt.guard";
-import { EmailService } from "src/email/email.service";
 import { ConfigService } from "./config.service";
 import { AdminConfigDTO } from "./dto/adminConfig.dto";
 import { ConfigDTO } from "./dto/config.dto";
-import { TestEmailDTO } from "./dto/testEmail.dto";
 import UpdateConfigDTO from "./dto/updateConfig.dto";
 import { LogoService } from "./logo.service";
 
@@ -29,7 +27,6 @@ export class ConfigController {
   constructor(
     private configService: ConfigService,
     private logoService: LogoService,
-    private emailService: EmailService,
   ) {}
 
   @Get()
@@ -52,12 +49,6 @@ export class ConfigController {
     return new AdminConfigDTO().fromList(
       await this.configService.updateMany(data),
     );
-  }
-
-  @Post("admin/testEmail")
-  @UseGuards(JwtGuard, AdministratorGuard)
-  async testEmail(@Body() { email }: TestEmailDTO) {
-    await this.emailService.sendTestMail(email);
   }
 
   @Post("admin/logo")

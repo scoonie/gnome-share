@@ -4,6 +4,12 @@ Self-hosted file sharing, forked from Pingvin Share. The app is feature complete
 work here is dependency updates, security fixes and bug fixes. Don't add features
 or refactor unless the owner asks.
 
+People copy a share's link and send it themselves. Two things follow from that, and
+both are intended:
+
+- Without a password, anyone who has the link can download the files.
+- The app doesn't send emails.
+
 ## Never change the system tests
 
 The system tests come from the original author and cover the app's vital

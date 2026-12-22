@@ -41,8 +41,9 @@ export class ShareOwnerGuard extends JwtGuard {
     // If the user is an admin, allow access
     if (user?.isAdmin) return true;
 
-    // If it's a anonymous share, allow access
-    if (!share.creatorId) return true;
+    // Anyone can change an anonymous share, but only until it's completed.
+    // After that, the link would be enough to list, change or delete its files.
+    if (!share.creatorId) return !share.uploadLocked;
 
     // If not signed in, deny access
     if (!user) return false;

@@ -223,6 +223,15 @@ export class FileService {
     await fs.unlink(filePath);
 
     await this.prisma.file.delete({ where: { id: safeFileId } });
+
+    // The zip still contains the file. Completing the share makes a new one.
+    await this.prisma.share.update({
+      where: { id: safeShareId },
+      data: { isZipReady: false },
+    });
+    await fs.rm(path.resolve(rootDir, safeShareId, "archive.zip"), {
+      force: true,
+    });
   }
 
   async deleteAllFiles(shareId: string) {

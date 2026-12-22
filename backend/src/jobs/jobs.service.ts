@@ -167,13 +167,7 @@ export class JobsService {
       where: { expiresAt: { lt: new Date() } },
     });
 
-    const { count: resetPasswordTokenCount } =
-      await this.prisma.resetPasswordToken.deleteMany({
-        where: { expiresAt: { lt: new Date() } },
-      });
-
-    const deletedTokensCount =
-      refreshTokenCount + loginTokenCount + resetPasswordTokenCount;
+    const deletedTokensCount = refreshTokenCount + loginTokenCount;
 
     if (deletedTokensCount > 0) {
       this.logger.log(`Deleted ${deletedTokensCount} expired refresh tokens`);

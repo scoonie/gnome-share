@@ -10,8 +10,6 @@ import { useMediaQuery } from "@mantine/hooks";
 import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
 import {
-  TbAt,
-  TbMail,
   TbScale,
   TbServerBolt,
   TbSettings,
@@ -23,9 +21,7 @@ import classes from "./ConfigurationNavBar.module.css";
 
 const categories = [
   { name: "General", icon: <TbSettings /> },
-  { name: "Email", icon: <TbMail /> },
   { name: "Share", icon: <TbShare /> },
-  { name: "SMTP", icon: <TbAt /> },
   { name: "OAuth", icon: <TbSocial /> },
   { name: "Legal", icon: <TbScale /> },
   { name: "Cache", icon: <TbServerBolt /> },

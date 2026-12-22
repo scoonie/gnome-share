@@ -16,9 +16,6 @@ export class MyShareDTO extends OmitType(ShareDTO, [
   createdAt: Date;
 
   @Expose()
-  recipients: string[];
-
-  @Expose()
   @Type(() => OmitType(FileDTO, ["share", "from"] as const))
   files: Omit<FileDTO, "share" | "from">[];
 

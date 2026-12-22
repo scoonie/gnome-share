@@ -11,11 +11,10 @@ export class ReverseShareTokenWithShares extends OmitType(ReverseShareDTO, [
   shareExpiration: Date;
 
   @Expose()
-  @Type(() => OmitType(MyShareDTO, ["recipients", "hasPassword"] as const))
-  shares: (Omit<
-    MyShareDTO,
-    "recipients" | "from" | "fromList" | "hasPassword" | "size"
-  > & { files: Omit<FileDTO, "share" | "from">[] })[];
+  @Type(() => OmitType(MyShareDTO, ["hasPassword"] as const))
+  shares: (Omit<MyShareDTO, "from" | "fromList" | "hasPassword" | "size"> & {
+    files: Omit<FileDTO, "share" | "from">[];
+  })[];
 
   @Expose()
   remainingUses: number;

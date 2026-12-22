@@ -54,6 +54,9 @@ model LoginToken {
   used   Boolean @default(false)
 }
 
+// No longer used, because the app doesn't send emails any more. The same goes for
+// ShareRecipient and ReverseShare.sendEmailNotification. They stay in the database
+// so that going back to an older version keeps working.
 model ResetPasswordToken {
   token     String   @id @default(uuid())
   createdAt DateTime @default(now())
