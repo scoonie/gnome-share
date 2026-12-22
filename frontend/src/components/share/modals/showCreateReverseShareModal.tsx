@@ -34,6 +34,7 @@ const showCreateReverseShareModal = (
   modals: ModalsContextProps,
   showSendEmailNotificationOption: boolean,
   maxExpiration: Timespan,
+  maxShareSize: number,
   getReverseShares: () => void,
 ) => {
   const t = translateOutsideContext();
@@ -44,6 +45,7 @@ const showCreateReverseShareModal = (
         showSendEmailNotificationOption={showSendEmailNotificationOption}
         getReverseShares={getReverseShares}
         maxExpiration={maxExpiration}
+        maxShareSize={maxShareSize}
       />
     ),
   });
@@ -53,10 +55,12 @@ const Body = ({
   getReverseShares,
   showSendEmailNotificationOption,
   maxExpiration,
+  maxShareSize,
 }: {
   getReverseShares: () => void;
   showSendEmailNotificationOption: boolean;
   maxExpiration: Timespan;
+  maxShareSize: number;
 }) => {
   const modals = useModals();
   const t = useTranslate();
@@ -67,7 +71,7 @@ const Body = ({
     initialValues: {
       name: "",
       description: "",
-      maxShareSize: 1073741824,
+      maxShareSize: Math.min(1073741824, maxShareSize),
       maxUseCount: 10,
       sendEmailNotification: false,
       expiration_num: 14,

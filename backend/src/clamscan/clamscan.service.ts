@@ -70,7 +70,7 @@ export class ClamScanService {
       }
 
       const files = (await fs.readdir(shareDir)).filter(
-        (file) => file !== "archive.zip",
+        (file) => !file.startsWith("archive.zip"), // also while it's being made
       );
 
       this.logger.log(

@@ -78,6 +78,7 @@ const MyShares = () => {
               modals,
               config.get("smtp.enabled"),
               config.get("share.maxExpiration"),
+              config.get("share.maxSize"),
               getReverseShares,
             )
           }

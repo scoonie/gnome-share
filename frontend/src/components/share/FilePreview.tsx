@@ -130,7 +130,9 @@ const TextPreview = () => {
 
   useEffect(() => {
     api
-      .get(`/shares/${shareId}/files/${fileId}?download=false`)
+      .get(`/shares/${shareId}/files/${fileId}?download=false`, {
+        responseType: "text", // otherwise axios parses text that is valid JSON
+      })
       .then((res) =>
         setText(
           res.data ?? t("share.modal.file-preview.error.fetch-failed"),
