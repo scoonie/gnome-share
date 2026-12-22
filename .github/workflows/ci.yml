@@ -2,7 +2,6 @@ name: Continuous Integration
 
 permissions:
   contents: read
-  pull-requests: read
 
 on:
   pull_request:
@@ -10,41 +9,13 @@ on:
   push:
     branches: [ "main" ]
 
+# Run every job on every pull request: don't add path filters here or in
+# backend-system-tests.yml. The branch rules on main wait for these checks by
+# name, so a workflow that is filtered out leaves the pull request waiting
+# forever, and a job that gets skipped counts as a pass without testing anything.
 jobs:
-  changes:
-    name: Detect Changed Areas
-    runs-on: ubuntu-latest
-    outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-      scripts: ${{ steps.filter.outputs.scripts }}
-    steps:
-      - name: Checkout Code
-        if: github.event_name == 'push'
-        uses: actions/checkout@v7
-
-      - name: Filter Paths
-        id: filter
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            backend:
-              - 'backend/**'
-              - 'Dockerfile'
-              - '.github/workflows/ci.yml'
-            frontend:
-              - 'frontend/**'
-              - 'Dockerfile'
-              - '.github/workflows/ci.yml'
-            scripts:
-              - 'scripts/**'
-              - 'config.example.yaml'
-              - '.github/workflows/ci.yml'
-
   test-backend:
     name: Build & Test Backend
-    needs: changes
-    if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -71,13 +42,26 @@ jobs:
       - name: Build Backend
         run: npm run build
 
+      - name: Unit Tests
+        run: npm run test:unit
+
+      # Fails only if this pull request itself brings in a package with a known
+      # high or critical vulnerability. Running npm audit here instead would block
+      # every pull request, including the fix, whenever a new advisory is published.
+      - name: Dependency Review (backend and frontend)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          # The default is runtime only, which would miss the build tools
+          fail-on-scopes: runtime, development
+
       - name: Security Audit (production deps)
+        if: github.event_name == 'push'
         run: npm audit --audit-level=high --omit=dev
 
   test-frontend:
     name: Build & Test Frontend
-    needs: changes
-    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -100,12 +84,11 @@ jobs:
         run: npm run build
 
       - name: Security Audit
+        if: github.event_name == 'push'
         run: npm audit --audit-level=high
 
   validate-config-example:
     name: Validate Generated Config Example
-    needs: changes
-    if: github.event_name == 'push' || needs.changes.outputs.scripts == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code

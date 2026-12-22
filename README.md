@@ -95,8 +95,9 @@ All Prisma and database usage belongs in `config.seed.ts`.
 
 ## Testing and CI
 
-CI builds the backend and frontend, runs high-severity npm audits, and verifies
-that `config.example.yaml` matches the generated config defaults.
+CI builds the backend and frontend, runs the unit and system tests, checks that a
+pull request doesn't bring in packages with known high-severity vulnerabilities,
+and verifies that `config.example.yaml` matches the generated config defaults.
 
 Backend unit tests are additive and live in `backend/test/*.spec.ts`. Existing
 Newman system tests remain in `backend/test/newman-system-tests.json`.
@@ -195,8 +196,33 @@ Executable seed logic (database writes, migrations) belongs in
 
 ## Testing and CI
 
-CI builds the backend and frontend, runs high-severity npm audits, and verifies
-that `config.example.yaml` matches the generated config defaults.
+CI builds the backend and frontend, runs the unit and system tests, checks that a
+pull request doesn't bring in packages with known high-severity vulnerabilities,
+and verifies that `config.example.yaml` matches the generated config defaults.
+
+## Dependency updates
+
+Dependabot checks for updates weekly. Minor and patch updates merge themselves
+once the required checks pass. Major updates wait for someone to review and merge
+them. NestJS is held on version 11 for now; `.github/dependabot.yml` explains why.
+
+`backend/package.json` has an `overrides` block. Each entry replaces an outdated
+package that sits inside one of our dependencies and has a known vulnerability:
+
+| Inside           | Replaced                                                              | Used by                           |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------- |
+| `@prisma/config` | `effect`                                                              | the app                           |
+| `prisma`         | `mysql2`                                                              | the app (installed, but not used) |
+| `archiver`       | `readdir-glob`                                                        | the app (zip downloads)           |
+| `newman`         | `flatted`, `handlebars`, `lodash`, `node-forge`, `qs`, `underscore`   | system tests only, never shipped  |
+
+The replacements are also listed as normal dependencies, and the overrides point
+at those with `$name`. That is what lets Dependabot update them. Avoid overrides
+with a fixed version number, because they go stale and block later fixes.
+
+To see whether an override is still needed, delete it along with its matching
+dependency, then run `npm install` and `npm audit`. If the audit is no worse,
+leave it out.
 
 ## Migrating from Pingvin Share
 
