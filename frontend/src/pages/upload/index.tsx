@@ -168,7 +168,6 @@ const Upload = ({
 
     const share: CreateShare = {
       id: shareId,
-      recipients: [],
       expiration: "1-days",
       security: {},
     };
@@ -184,7 +183,6 @@ const Upload = ({
         allowUnauthenticatedShares: config.get(
           "share.allowUnauthenticatedShares",
         ),
-        enableEmailRecepients: config.get("email.enableShareEmailRecipients"),
         maxExpiration: config.get("share.maxExpiration"),
         shareIdLength: config.get("share.shareIdLength"),
         simplified,

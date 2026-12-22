@@ -75,7 +75,7 @@ export class ReverseShareService {
         shareExpiration: expirationDate,
         remainingUses: data.maxUseCount,
         maxShareSize: data.maxShareSize,
-        sendEmailNotification: data.sendEmailNotification,
+        sendEmailNotification: false, // unused, see schema.prisma
         simplified: data.simplified,
         publicAccess: data.publicAccess,
         creatorId,

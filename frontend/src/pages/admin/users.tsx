@@ -6,7 +6,6 @@ import { FormattedMessage } from "react-intl";
 import Meta from "../../components/Meta";
 import ManageUserTable from "../../components/admin/users/ManageUserTable";
 import showCreateUserModal from "../../components/admin/users/showCreateUserModal";
-import useConfig from "../../hooks/config.hook";
 import useTranslate from "../../hooks/useTranslate.hook";
 import userService from "../../services/user.service";
 import User from "../../types/user.type";
@@ -16,7 +15,6 @@ const Users = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const config = useConfig();
   const modals = useModals();
   const t = useTranslate();
 
@@ -64,9 +62,7 @@ const Users = () => {
           <FormattedMessage id="admin.users.title" />
         </Title>
         <Button
-          onClick={() =>
-            showCreateUserModal(modals, config.get("smtp.enabled"), getUsers)
-          }
+          onClick={() => showCreateUserModal(modals, getUsers)}
           leftSection={<TbPlus size={20} />}
         >
           <FormattedMessage id="common.button.create" />

@@ -33,10 +33,6 @@ const get = (key: string, configVariables: Config[]): any => {
   if (configVariable.type == "timespan") return stringToTimespan(value);
 };
 
-const sendTestEmail = async (email: string) => {
-  await api.post("/configs/admin/testEmail", { email });
-};
-
 const isNewReleaseAvailable = async () => {
   return true;
 };
@@ -52,7 +48,6 @@ export default {
   getByCategory,
   updateMany,
   get,
-  sendTestEmail,
   isNewReleaseAvailable,
   changeLogo,
 };

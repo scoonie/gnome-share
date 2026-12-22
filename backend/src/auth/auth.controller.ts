@@ -3,7 +3,6 @@ import {
   Controller,
   ForbiddenException,
   HttpCode,
-  Param,
   Patch,
   Post,
   Req,
@@ -22,7 +21,6 @@ import { AuthRegisterDTO } from "./dto/authRegister.dto";
 import { AuthSignInDTO } from "./dto/authSignIn.dto";
 import { AuthSignInTotpDTO } from "./dto/authSignInTotp.dto";
 import { EnableTotpDTO } from "./dto/enableTotp.dto";
-import { ResetPasswordDTO } from "./dto/resetPassword.dto";
 import { TokenDTO } from "./dto/token.dto";
 import { UpdatePasswordDTO } from "./dto/updatePassword.dto";
 import { VerifyTotpDTO } from "./dto/verifyTotp.dto";
@@ -109,30 +107,6 @@ export class AuthController {
     );
 
     return new TokenDTO().from(result);
-  }
-
-  @Post("resetPassword/:email")
-  @Throttle({
-    default: {
-      limit: 20,
-      ttl: minutes(5),
-    },
-  })
-  @HttpCode(202)
-  async requestResetPassword(@Param("email") email: string) {
-    await this.authService.requestResetPassword(email);
-  }
-
-  @Post("resetPassword")
-  @Throttle({
-    default: {
-      limit: 20,
-      ttl: minutes(5),
-    },
-  })
-  @HttpCode(204)
-  async resetPassword(@Body() dto: ResetPasswordDTO) {
-    return await this.authService.resetPassword(dto.token, dto.password);
   }
 
   @Patch("password")

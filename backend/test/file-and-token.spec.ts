@@ -33,8 +33,6 @@ test("AuthService encrypts and decrypts refresh tokens with the configured key",
     } as any,
     {} as any,
     {} as any,
-    {} as any,
-    {} as any,
   );
 
   const encrypt = (service as any).encryptRefreshToken.bind(service);

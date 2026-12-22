@@ -14,7 +14,6 @@ import * as path from "path";
 import dayjs, { ManipulateType } from "dayjs";
 import { ClamScanService } from "src/clamscan/clamscan.service";
 import { ConfigService } from "src/config/config.service";
-import { EmailService } from "src/email/email.service";
 import { FileService } from "src/file/file.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { ReverseShareService } from "src/reverseShare/reverseShare.service";
@@ -30,7 +29,6 @@ export class ShareService {
     private prisma: PrismaService,
     private config: ConfigService,
     private fileService: FileService,
-    private emailService: EmailService,
     private jwtService: JwtService,
     private reverseShareService: ReverseShareService,
     private clamScanService: ClamScanService,
@@ -95,11 +93,6 @@ export class ShareService {
         expiration: expirationDate,
         creator: { connect: user ? { id: user.id } : undefined },
         security: { create: share.security },
-        recipients: {
-          create: share.recipients
-            ? share.recipients.map((email) => ({ email }))
-            : [],
-        },
       },
     });
 
@@ -224,12 +217,7 @@ export class ShareService {
   async complete(id: string, reverseShareToken?: string) {
     const share = await this.prisma.share.findUnique({
       where: { id },
-      include: {
-        files: true,
-        recipients: true,
-        creator: true,
-        reverseShare: { include: { creator: true } },
-      },
+      include: { files: true, reverseShare: true },
     });
 
     if (await this.isShareCompleted(id))
@@ -259,29 +247,6 @@ export class ShareService {
             );
         });
 
-    // Send email for each recipient
-    for (const recipient of share.recipients) {
-      await this.emailService.sendMailToShareRecipients(
-        recipient.email,
-        share.id,
-        share.creator,
-        share.description,
-        share.expiration,
-      );
-    }
-
-    const notifyReverseShareCreator = share.reverseShare
-      ? this.config.get("smtp.enabled") &&
-        share.reverseShare.sendEmailNotification
-      : undefined;
-
-    if (notifyReverseShareCreator) {
-      await this.emailService.sendMailToReverseShareCreator(
-        share.reverseShare.creator.email,
-        share.id,
-      );
-    }
-
     // Check if any file is malicious with ClamAV
     this.clamScanService.checkAndRemove(share.id).catch((err) => {
       this.logger.error(
@@ -297,15 +262,10 @@ export class ShareService {
       });
     }
 
-    const updatedShare = await this.prisma.share.update({
+    return this.prisma.share.update({
       where: { id },
       data: { uploadLocked: true },
     });
-
-    return {
-      ...updatedShare,
-      notifyReverseShareCreator,
-    };
   }
 
   async revertComplete(id: string) {
@@ -350,14 +310,13 @@ export class ShareService {
       orderBy: {
         expiration: "desc",
       },
-      include: { recipients: true, files: true, security: true },
+      include: { files: true, security: true },
     });
 
     return shares.map((share) => {
       return {
         ...share,
         size: share.files.reduce((acc, file) => acc + file.size, 0),
-        recipients: share.recipients.map((recipients) => recipients.email),
         security: {
           maxViews: share.security?.maxViews,
           passwordProtected: !!share.security?.password,

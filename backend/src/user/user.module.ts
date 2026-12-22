@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
-import { EmailModule } from "src/email/email.module";
 import { UserController } from "./user.controller";
 import { UserService } from "./user.service";
 import { FileModule } from "src/file/file.module";
 
 @Module({
-  imports: [EmailModule, FileModule],
+  imports: [FileModule],
   providers: [UserService],
   controllers: [UserController],
   exports: [UserService],

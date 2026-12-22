@@ -36,7 +36,6 @@ async function createVisitor() {
 const passwordRoutes: [any, string][] = [
   [AuthController, "signIn"],
   [AuthController, "signInTotp"],
-  [AuthController, "resetPassword"],
   [ShareController, "getShareToken"],
 ];
 

@@ -23,9 +23,6 @@ export class CreateReverseShareDTO {
   @MaxLength(512)
   description?: string;
 
-  @IsBoolean()
-  sendEmailNotification: boolean;
-
   @Type(() => Number)
   @IsInt()
   @Min(1)

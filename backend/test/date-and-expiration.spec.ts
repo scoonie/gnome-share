@@ -40,7 +40,6 @@ test("ShareService rejects permanent share creation before writing files", async
     {} as any,
     {} as any,
     {} as any,
-    {} as any,
     { getByToken: async () => null } as any,
     {} as any,
   );

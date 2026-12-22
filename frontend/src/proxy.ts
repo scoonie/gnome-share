@@ -124,10 +124,6 @@ export async function proxy(request: NextRequest) {
     routes.public = new Routes(["*"]);
   }
 
-  if (!getConfig("smtp.enabled")) {
-    routes.disabled.push("/auth/resetPassword*");
-  }
-
   if (!getConfig("legal.enabled")) {
     routes.disabled.push("/imprint", "/privacy");
   } else {

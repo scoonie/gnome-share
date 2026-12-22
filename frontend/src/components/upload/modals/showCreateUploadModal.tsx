@@ -4,7 +4,6 @@ import {
   Button,
   Grid,
   Group,
-  MultiSelect,
   NumberInput,
   PasswordInput,
   Select,
@@ -18,7 +17,7 @@ import { yupResolver } from "../../../utils/yupResolver";
 import { useModals } from "@mantine/modals";
 import { ModalsContextProps } from "../../../types/modals.type";
 import dayjs, { ManipulateType } from "dayjs";
-import React, { useState } from "react";
+import { useState } from "react";
 import { TbAlertCircle } from "react-icons/tb";
 import { FormattedMessage } from "react-intl";
 import * as yup from "yup";
@@ -38,7 +37,6 @@ const showCreateUploadModal = (
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     allowUnauthenticatedShares: boolean;
-    enableEmailRecepients: boolean;
     maxExpiration: Timespan;
     shareIdLength: number;
     simplified: boolean;
@@ -111,7 +109,6 @@ const CreateUploadModalBody = ({
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     allowUnauthenticatedShares: boolean;
-    enableEmailRecepients: boolean;
     maxExpiration: Timespan;
     shareIdLength: number;
   };
@@ -122,7 +119,6 @@ const CreateUploadModalBody = ({
   const generatedLink = generateShareId(options.shareIdLength);
 
   const [showNotSignedInAlert, setShowNotSignedInAlert] = useState(true);
-  const [recipientSearchValue, setRecipientSearchValue] = useState("");
 
   const validationSchema = yup.object().shape({
     link: yup
@@ -153,7 +149,6 @@ const CreateUploadModalBody = ({
     initialValues: {
       name: undefined,
       link: generatedLink,
-      recipients: [] as string[],
       password: undefined,
       maxViews: undefined,
       description: undefined,
@@ -203,7 +198,6 @@ const CreateUploadModalBody = ({
           id: values.link,
           name: values.name,
           expiration: expirationString,
-          recipients: values.recipients,
           description: values.description,
           security: {
             password: values.password || undefined,
@@ -356,50 +350,6 @@ const CreateUploadModalBody = ({
                 </Stack>
               </Accordion.Panel>
             </Accordion.Item>
-            {options.enableEmailRecepients && (
-              <Accordion.Item
-                value="recipients"
-                style={{ borderBottom: "none" }}
-              >
-                <Accordion.Control>
-                  <FormattedMessage id="upload.modal.accordion.email.title" />
-                </Accordion.Control>
-                <Accordion.Panel>
-                  <MultiSelect
-                    data={form.values.recipients}
-                    placeholder={t("upload.modal.accordion.email.placeholder")}
-                    searchable
-                    id="recipient-emails"
-                    inputMode="email"
-                    searchValue={recipientSearchValue}
-                    onSearchChange={setRecipientSearchValue}
-                    {...form.getInputProps("recipients")}
-                    onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                      // Add email on Enter, comma or semicolon
-                      if (e.key === "Enter" || e.key === "," || e.key === ";") {
-                        e.preventDefault();
-                        const inputValue = recipientSearchValue.trim();
-                        if (inputValue.match(/^\S+@\S+\.\S+$/)) {
-                          form.setFieldValue("recipients", [
-                            ...form.values.recipients,
-                            inputValue,
-                          ]);
-                          setRecipientSearchValue("");
-                        } else if (inputValue) {
-                          form.setFieldError(
-                            "recipients",
-                            t("upload.modal.accordion.email.invalid-email"),
-                          );
-                        }
-                      } else if (e.key === " ") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </Accordion.Panel>
-              </Accordion.Item>
-            )}
-
             <Accordion.Item value="security" style={{ borderBottom: "none" }}>
               <Accordion.Control>
                 <FormattedMessage id="upload.modal.accordion.security.title" />
@@ -449,7 +399,6 @@ const SimplifiedCreateUploadModalModal = ({
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     allowUnauthenticatedShares: boolean;
-    enableEmailRecepients: boolean;
     maxExpiration: Timespan;
     shareIdLength: number;
   };
@@ -495,7 +444,6 @@ const SimplifiedCreateUploadModalModal = ({
           options.maxExpiration.value === 0
             ? "14-days"
             : `${options.maxExpiration.value}-${options.maxExpiration.unit}`,
-        recipients: [],
         description: values.description,
         security: {
           password: undefined,

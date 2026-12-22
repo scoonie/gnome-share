@@ -7,12 +7,12 @@ import { FormattedMessage } from "react-intl";
 import useTranslate, {
   translateOutsideContext,
 } from "../../../hooks/useTranslate.hook";
-import { CompletedShare } from "../../../types/share.type";
+import { Share } from "../../../types/share.type";
 import CopyTextField from "../CopyTextField";
 
 const showCompletedUploadModal = (
   modals: ModalsContextProps,
-  share: CompletedShare,
+  share: Share,
   isReverseShare?: boolean,
 ) => {
   const t = translateOutsideContext();
@@ -32,7 +32,7 @@ const Body = ({
   share,
   isReverseShare,
 }: {
-  share: CompletedShare;
+  share: Share;
   isReverseShare: boolean;
 }) => {
   const modals = useModals();
@@ -62,14 +62,6 @@ const Body = ({
   return (
     <Stack align="stretch">
       <CopyTextField link={link} />
-      {share.notifyReverseShareCreator === true && (
-        <Text
-          size="sm"
-          c="dimmed"
-        >
-          {t("upload.modal.completed.notified-reverse-share-creator")}
-        </Text>
-      )}
       <Text
         size="xs"
         c="dimmed"
