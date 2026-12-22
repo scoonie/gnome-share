@@ -28,12 +28,13 @@ import { UserModule } from "./user/user.module";
     PrismaModule,
     JobsModule,
     UserModule,
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      errorMessage: "Too many attempts. Please try again in a few minutes.",
+      // Too loose to ever trigger (the TTL is in milliseconds), and it has to be:
+      // pages are rendered on the server, so requests from all visitors reach the
+      // backend from the same address. The limits that matter are on the routes.
+      throttlers: [{ ttl: 60, limit: 100 }],
+    }),
     ScheduleModule.forRoot(),
     ClamScanModule,
     ReverseShareModule,

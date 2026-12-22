@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { Throttle } from "@nestjs/throttler";
+import { minutes, Throttle } from "@nestjs/throttler";
 import type { User } from "../generated/prisma/client";
 import { Request, Response } from "express";
 import dayjs from "dayjs";
@@ -123,7 +123,7 @@ export class ShareController {
   @Throttle({
     default: {
       limit: 10,
-      ttl: 60,
+      ttl: minutes(1),
     },
   })
   @Get("isShareIdAvailable/:id")
@@ -134,8 +134,14 @@ export class ShareController {
   @HttpCode(200)
   @Throttle({
     default: {
-      limit: 5,
-      ttl: 60,
+      limit: 20,
+      // Every visitor's first look at a share comes through here, even without a
+      // password. A TTL of 0 leaves those requests out of the count, so a link
+      // opened by a whole office behind one IP address doesn't block itself.
+      ttl: (context) =>
+        context.switchToHttp().getRequest<Request>().body?.password
+          ? minutes(5)
+          : 0,
     },
   })
   @UseGuards(ShareTokenSecurity)
