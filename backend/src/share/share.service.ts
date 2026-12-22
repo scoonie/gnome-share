@@ -118,6 +118,7 @@ export class ShareService {
     return shareTuple;
   }
 
+  /** Returns false if the files changed in the meantime and the zip was discarded */
   async createZip(shareId: string) {
     const safeShareId = path.basename(shareId);
     const rootDir = path.resolve(SHARE_DIRECTORY);
@@ -171,6 +172,17 @@ export class ShareService {
         archive.finalize().catch(onError);
       });
 
+      // Making a big zip takes a while. If the share was edited meanwhile, a file
+      // that was removed must not end up in the zip.
+      const currentFiles = await this.prisma.file.findMany({
+        where: { shareId },
+      });
+      const ids = new Set(currentFiles.map((file) => file.id));
+      if (ids.size !== files.length || !files.every(({ id }) => ids.has(id))) {
+        await fs.promises.rm(tempArchivePath, { force: true });
+        return false;
+      }
+
       try {
         await fs.promises.rename(tempArchivePath, archivePath);
       } catch (err) {
@@ -206,6 +218,7 @@ export class ShareService {
       });
       throw err;
     }
+    return true;
   }
 
   async complete(id: string, reverseShareToken?: string) {
@@ -230,7 +243,7 @@ export class ShareService {
     // Asynchronously create a zip of all files
     if (share.files.length > 1)
       this.createZip(id)
-        .then(() => this.markZipReady(id))
+        .then((isPublished) => isPublished && this.markZipReady(id))
         .catch(async (err) => {
           this.logger.error(
             `Failed to create zip for share ${id}: ${err instanceof Error ? err.message : err}`,
