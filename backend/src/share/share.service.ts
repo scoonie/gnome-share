@@ -453,10 +453,6 @@ export class ShareService {
     }
   }
 
-  async increaseViewCount(share: Share) {
-    await this.tryIncreaseViewCount(share.id, null);
-  }
-
   async getShareToken(shareId: string, password: string) {
     const share = await this.prisma.share.findFirst({
       where: { id: shareId },

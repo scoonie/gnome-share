@@ -121,22 +121,11 @@ export default {
   "account.modal.totp.title": "Enable TOTP",
   "account.modal.totp.step1": "Step 1: Add your authenticator",
   "account.modal.totp.step2": "Step 2: Validate your code",
-  "account.modal.totp.enterManually": "Enter manually",
   "account.modal.totp.code": "Code",
   "common.button.clickToCopy": "Click to copy",
   "account.modal.totp.verify": "Verify",
   "account.notify.totp.disable": "TOTP disabled successfully",
   "account.notify.totp.enable": "TOTP enabled successfully",
-
-  "account.card.language.title": "Language",
-  "account.card.language.description":
-    "The project is translated by the community. Some languages might be incomplete.",
-  "account.card.color.title": "Color scheme",
-
-  // ThemeSwitcher.tsx
-  "account.theme.dark": "Dark",
-  "account.theme.light": "Light",
-  "account.theme.system": "System",
 
   "account.button.delete": "Delete Account",
   "account.modal.delete.title": "Delete Account",
@@ -150,7 +139,6 @@ export default {
   "account.shares.description.empty": "You don't have any shares.",
   "account.shares.button.create": "Create one",
 
-  "account.shares.info.title": "Share informations",
   "account.shares.table.id": "ID",
   "account.shares.table.name": "Name",
   "account.shares.table.description": "Description",
@@ -182,18 +170,6 @@ export default {
   // showCreateReverseShareModal.tsx
   "account.reverseShares.modal.title": "Create reverse share",
   "account.reverseShares.modal.expiration.label": "Expiration",
-  "account.reverseShares.modal.expiration.minute-singular": "Minute",
-  "account.reverseShares.modal.expiration.minute-plural": "Minutes",
-  "account.reverseShares.modal.expiration.hour-singular": "Hour",
-  "account.reverseShares.modal.expiration.hour-plural": "Hours",
-  "account.reverseShares.modal.expiration.day-singular": "Day",
-  "account.reverseShares.modal.expiration.day-plural": "Days",
-  "account.reverseShares.modal.expiration.week-singular": "Week",
-  "account.reverseShares.modal.expiration.week-plural": "Weeks",
-  "account.reverseShares.modal.expiration.month-singular": "Month",
-  "account.reverseShares.modal.expiration.month-plural": "Months",
-  "account.reverseShares.modal.expiration.year-singular": "Year",
-  "account.reverseShares.modal.expiration.year-plural": "Years",
 
   "account.reverseShares.modal.name.label": "Name",
   "account.reverseShares.modal.name.placeholder": "e.g. Q1 Reports from Acme Corp",
@@ -206,14 +182,6 @@ export default {
   "account.reverseShares.modal.send-email": "Send email notifications",
   "account.reverseShares.modal.send-email.description":
     "Sends you an email notification when a share is created with this reverse share link.",
-
-  "account.reverseShares.modal.simplified": "Simple mode",
-  "account.reverseShares.modal.simplified.description":
-    "Make it easy for the person uploading the file to share it with you. They will only be able to customize the name and description of the share.",
-
-  "account.reverseShares.modal.public-access": "Public access",
-  "account.reverseShares.modal.public-access.description":
-    "Make the shares created with this reverse share public. If disabled, only you and the share creator will have access to view it.",
 
   "account.reverseShares.modal.max-use.label": "Max uses",
   "account.reverseShares.modal.max-use.description":
@@ -257,7 +225,6 @@ export default {
   "admin.button.shares": "Share management",
   "admin.button.config": "Configuration",
   "admin.button.update": "Update",
-  "admin.version": "Version",
   // END /admin
 
   // /admin/users
@@ -294,10 +261,7 @@ export default {
 
   // /admin/shares
   "admin.shares.title": "Share management",
-  "admin.shares.table.id": "Share ID",
   "admin.shares.table.username": "Creator",
-  "admin.shares.table.visitors": "Visitors",
-  "admin.shares.table.expires": "Expires on",
 
   "admin.shares.edit.delete.title": "Delete share: {id}",
   "admin.shares.edit.delete.description":
@@ -718,7 +682,6 @@ export default {
   "common.button.submit": "Submit",
   "common.button.delete": "Delete",
   "common.button.cancel": "Cancel",
-  "common.button.confirm": "Confirm",
   "common.button.disable": "Disable",
   "common.button.share": "Share",
   "common.button.generate": "Generate",
@@ -727,7 +690,6 @@ export default {
   "common.text.link": "Link",
   "common.text.navigate-to-link": "Visit link",
   "common.text.or": "or",
-  "common.text.redirecting": "Redirecting...",
   "common.button.go-back": "Go back",
   "common.button.go-home": "Go home",
   "common.notify.copied": "Your link was copied to the clipboard",

@@ -44,7 +44,3 @@ export function isValidTimespan(value: string): boolean {
   if (!/^\d+$/.test(time)) return false;
   return VALID_TIMESPAN_UNITS.has(unit as Timespan["unit"]);
 }
-
-export function timespanToString(timespan: Timespan) {
-  return `${timespan.value} ${timespan.unit}`;
-}

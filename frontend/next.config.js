@@ -5,6 +5,8 @@ const defaultBuildDate = `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/$
 
 const nextConfig = {
   output: "standalone", 
+  // The app doesn't use next/image, so switch off its image resizing endpoint
+  images: { unoptimized: true },
   env: {
     BUILD_DATE: process.env.BUILD_DATE || defaultBuildDate,
   },

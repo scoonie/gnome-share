@@ -31,7 +31,6 @@ export class LogoService {
     const resized = await sharp(file).resize(900).toBuffer();
     await fs.writeFile(path.join(IMAGES_PATH, "logo.png"), resized, "binary");
     await this.createFavicon(file);
-    await this.createPWAIcons(file);
   }
 
   async createFavicon(file: Buffer) {
@@ -40,21 +39,6 @@ export class LogoService {
       path.join(IMAGES_PATH, "favicon.ico"),
       resized,
       "binary",
-    );
-  }
-
-  async createPWAIcons(file: Buffer) {
-    const sizes = [48, 72, 96, 128, 144, 152, 192, 384, 512];
-
-    await Promise.all(
-      sizes.map(async (size) => {
-        const resized = await sharp(file).resize(size).toBuffer();
-        await fs.writeFile(
-          path.join(IMAGES_PATH, "icons", `icon-${size}x${size}.png`),
-          resized,
-          "binary",
-        );
-      }),
     );
   }
 }
