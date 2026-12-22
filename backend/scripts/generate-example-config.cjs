@@ -1,8 +1,10 @@
-import * as fs from "fs";
-import * as path from "path";
-import * as yaml from "yaml";
-import { configVariables } from "../backend/prisma/seed/config-variables";
-import translations from "../frontend/src/i18n/translations/en-US";
+const fs = require("fs");
+const path = require("path");
+const yaml = require("yaml");
+const { configVariables } = require("../prisma/seed/config-variables");
+const {
+  default: translations,
+} = require("../../frontend/src/i18n/translations/en-US");
 
 // Prepare an object that only contains the categories, keys and values
 const configVariablesWithDefaultValues = {};
@@ -26,7 +28,7 @@ configVariablesWithDefaultValues["initUser"] = {
 };
 
 // Create the yaml document
-const doc: any = new yaml.Document(configVariablesWithDefaultValues);
+const doc = new yaml.Document(configVariablesWithDefaultValues);
 
 // Add the descriptions imported from `en-US.ts` as comments
 for (const category of doc.contents.items) {
@@ -51,23 +53,23 @@ doc.commentBefore = normalizeComment(
 
 // Write the YAML content to a file
 fs.writeFileSync(
-  path.join(__dirname, "..", "config.example.yaml"),
+  path.join(__dirname, "../../config.example.yaml"),
   doc.toString({ indent: 2 }),
   "utf8",
 );
 console.log("YAML file generated successfully!");
 
 // Helper functions
-function getDescription(category: string, name: string) {
+function getDescription(category, name) {
   return translations[
     `admin.config.${category}.${camelToKebab(name)}.description`
   ];
 }
 
-function camelToKebab(str: string) {
+function camelToKebab(str) {
   return str.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
-function normalizeComment(comment?: string) {
+function normalizeComment(comment) {
   return comment?.replace(/[ \t]+$/gm, "");
 }

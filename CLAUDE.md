@@ -54,9 +54,8 @@ npm ci
 npm run build
 ```
 
-After changing `backend/prisma/seed/config-variables.ts`, regenerate
-`config.example.yaml`. The README has the command and the limits on what that
-file can import.
+After changing `backend/prisma/seed/config-variables.ts`, update
+`config.example.yaml` by running `npm run generate-example-config` in `backend`.
 
 ## Dependencies
 

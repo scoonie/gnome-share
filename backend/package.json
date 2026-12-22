@@ -9,6 +9,7 @@
     "dev": "cross-env NODE_ENV=development node ./scripts/with-typescript-compat.cjs nest start --watch",
     "prod": "prisma migrate deploy && prisma db seed && node dist/src/main",
     "format": "prettier --end-of-line=auto --write 'src/**/*.ts'",
+    "generate-example-config": "node ./scripts/with-typescript-compat.cjs node -r ts-node/register scripts/generate-example-config.cjs",
     "test:unit": "node ./scripts/with-typescript-compat.cjs node --test -r ts-node/register -r tsconfig-paths/register test/*.spec.ts",
     "test:system": "node ./scripts/run-system-tests.cjs"
   },
