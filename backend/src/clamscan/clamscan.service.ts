@@ -33,7 +33,9 @@ export class ClamScanService {
     if (this.clamScanner) return this.clamScanner; // Return cached instance if already connected
 
     try {
-      this.clamScanner = await new NodeClam().init(clamscanConfig);
+      // init() deletes the connection settings from the object it is given, so
+      // pass a copy. Otherwise every reconnect fails until the app is restarted.
+      this.clamScanner = await new NodeClam().init({ ...clamscanConfig });
       this.logger.log("ClamAV connection established successfully");
       return this.clamScanner;
     } catch (error) {
@@ -45,7 +47,7 @@ export class ClamScanService {
 
   async check(shareId: string) {
     // CHANGED: Use the new getter function here instead of this.ClamScan
-    const clamScan = await this.getScanner();
+    let clamScan = await this.getScanner();
 
     if (!clamScan) {
       this.logger.warn(
@@ -95,6 +97,11 @@ export class ClamScanService {
         });
 
         if (scanResult === null) {
+          // ClamAV also drops the connection when a file is over its size limit.
+          // If it still answers, carry on with the other files.
+          clamScan = await this.getScanner();
+          if (clamScan) continue;
+
           // Connection was reset; stop scanning further files so the
           // infectedFiles already accumulated are not discarded.
           this.logger.warn(
