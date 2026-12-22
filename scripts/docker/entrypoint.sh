@@ -23,19 +23,37 @@ if [ "$CADDY_DISABLED" != "true" ]; then
   # Start Caddy
   echo "Starting Caddy..."
   if [ "$TRUST_PROXY" = "true" ]; then
-    caddy start --adapter caddyfile --config /opt/app/reverse-proxy/Caddyfile.trust-proxy &
+    caddy run --adapter caddyfile --config /opt/app/reverse-proxy/Caddyfile.trust-proxy &
   else
-    caddy start --adapter caddyfile --config /opt/app/reverse-proxy/Caddyfile &
+    caddy run --adapter caddyfile --config /opt/app/reverse-proxy/Caddyfile &
   fi
+  caddy=$!
 else
   echo "Caddy is disabled. Skipping..."
 fi
 
 # Run the frontend server
 PORT=3333 HOSTNAME=0.0.0.0 node frontend/server.js &
+frontend=$!
 
 # Run the backend server
-cd backend && npm run prod
+(cd backend && exec npm run prod) &
+backend=$!
 
-# Wait for all processes to finish
-wait -n
+# Docker restarts the container when this script ends. That happens straight away
+# if a server has crashed. If the backend is running but not answering, it gets
+# about two minutes to recover first. The count only starts after its first good
+# answer, so that a long database upgrade at startup isn't interrupted.
+failures=
+while kill -0 $caddy $frontend $backend 2>/dev/null; do
+  if curl -fs -m 5 -o /dev/null "http://localhost:${BACKEND_PORT:-8080}/api/health"; then
+    failures=0
+  elif [ -n "$failures" ]; then
+    failures=$((failures + 1))
+    [ "$failures" -lt 12 ] || break
+  fi
+  sleep 5
+done
+
+echo "[entrypoint] A server has crashed or stopped answering. Exiting so that Docker restarts the container." >&2
+exit 1
