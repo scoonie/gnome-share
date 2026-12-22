@@ -204,7 +204,7 @@ and verifies that `config.example.yaml` matches the generated config defaults.
 
 Dependabot checks for updates weekly. Minor and patch updates merge themselves
 once the required checks pass. Major updates wait for someone to review and merge
-them.
+them. NestJS is held on version 11 for now; `.github/dependabot.yml` explains why.
 
 `backend/package.json` has an `overrides` block. Each entry replaces an outdated
 package that sits inside one of our dependencies and has a known vulnerability:
