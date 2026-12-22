@@ -1,13 +1,59 @@
 version: 2
 updates:
-# Maintain dependencies for the Backend (Node.js/npm)
   - package-ecosystem: "npm"
     directory: "/backend"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    groups:
+      nestjs:
+        patterns:
+          - "@nestjs/*"
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+      typescript-stack:
+        patterns:
+          - "ts-node"
+          - "tsconfig-paths"
+          - "typescript"
+          - "typescript-compat"
+      # Fixed versions of packages buried inside Prisma, archiver and Newman.
+      # See "Dependency updates" in the README.
+      security-pins:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "effect"
+          - "flatted"
+          - "handlebars"
+          - "lodash"
+          - "mysql2"
+          - "node-forge"
+          - "qs"
+          - "readdir-glob"
+          - "underscore"
+      # Minor and patch only, so one tool's major release can't hold up the rest
+      backend-tooling:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "@types/*"
+          - "cross-env"
+          - "newman"
+          - "prettier"
+          - "wait-on"
+    ignore:
+      # NestJS 12 doesn't build with TypeScript 7, which the backend uses. While 12 is
+      # the newest release, Dependabot only offers 11.x updates if majors are ignored.
+      # Remove this when you want to move to 12. Security updates are not affected.
+      # The companion packages (config, jwt and so on) are held too, because they
+      # are best moved to 12 at the same time.
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+      # Prisma 7 needs effect 3.x
+      - dependency-name: "effect"
+        update-types: ["version-update:semver-major"]
 
-# Maintain dependencies for the Frontend (Node.js/npm)
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
@@ -23,8 +69,19 @@ updates:
       mantine:
         patterns:
           - "@mantine/*"
+      next-stack:
+        patterns:
+          - "next"
+          - "sharp"
+      frontend-tooling:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "@types/node"
+          - "postcss"
+          - "postcss-preset-mantine"
+          - "prettier"
+          - "typescript"
 
-  # Maintain the base Docker images in the Dockerfile
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -34,7 +91,6 @@ updates:
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
 
-  # Maintain any GitHub Actions workflows you add in the future
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

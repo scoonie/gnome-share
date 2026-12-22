@@ -9,6 +9,10 @@ on:
   push:
     branches: [ "main" ]
 
+# Run every job on every pull request: don't add path filters here or in
+# backend-system-tests.yml. The branch rules on main wait for these checks by
+# name, so a workflow that is filtered out leaves the pull request waiting
+# forever, and a job that gets skipped counts as a pass without testing anything.
 jobs:
   test-backend:
     name: Build & Test Backend
@@ -30,9 +34,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Security Audit (production deps)
-        run: npm audit --audit-level=high --omit=dev
-
       - name: Generate Prisma Client (Database)
         env:
           DATABASE_URL: file:./data/gnome-share.db?connection_limit=1
@@ -40,6 +41,24 @@ jobs:
 
       - name: Build Backend
         run: npm run build
+
+      - name: Unit Tests
+        run: npm run test:unit
+
+      # Fails only if this pull request itself brings in a package with a known
+      # high or critical vulnerability. Running npm audit here instead would block
+      # every pull request, including the fix, whenever a new advisory is published.
+      - name: Dependency Review (backend and frontend)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          # The default is runtime only, which would miss the build tools
+          fail-on-scopes: runtime, development
+
+      - name: Security Audit (production deps)
+        if: github.event_name == 'push'
+        run: npm audit --audit-level=high --omit=dev
 
   test-frontend:
     name: Build & Test Frontend
@@ -61,11 +80,12 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Security Audit
-        run: npm audit --audit-level=high
-
       - name: Build Frontend
         run: npm run build
+
+      - name: Security Audit
+        if: github.event_name == 'push'
+        run: npm audit --audit-level=high
 
   validate-config-example:
     name: Validate Generated Config Example
