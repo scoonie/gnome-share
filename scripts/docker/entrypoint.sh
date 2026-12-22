@@ -42,15 +42,15 @@ backend=$!
 
 # Docker restarts the container when this script ends. That happens straight away
 # if a server has crashed. If the backend is running but not answering, it gets
-# about two minutes to recover first. The count only starts after its first good
-# answer, so that a long database upgrade at startup isn't interrupted.
-failures=
+# two minutes to recover first. The clock only starts after its first good answer,
+# so that a long database upgrade at startup isn't interrupted.
+last_answer=
 while kill -0 $caddy $frontend $backend 2>/dev/null; do
-  if curl -fs -m 5 -o /dev/null "http://localhost:${BACKEND_PORT:-8080}/api/health"; then
-    failures=0
-  elif [ -n "$failures" ]; then
-    failures=$((failures + 1))
-    [ "$failures" -lt 12 ] || break
+  now=$(date +%s)
+  if curl -fs -m 5 -o /dev/null "http://localhost:${BACKEND_PORT:-${PORT:-8080}}/api/health"; then
+    last_answer=$now
+  elif [ -n "$last_answer" ] && [ $((now - last_answer)) -ge 120 ]; then
+    break
   fi
   sleep 5
 done
