@@ -40,7 +40,7 @@ export class ReverseShareController {
 
   @Throttle({
     default: {
-      limit: 20,
+      limit: 100, // an office shares one address
       ttl: minutes(1),
     },
   })

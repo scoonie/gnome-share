@@ -8,13 +8,15 @@ import {
   ThrottlerStorageService,
 } from "@nestjs/throttler";
 import type {} from "cookie-parser"; // declares request.cookies for ShareController
+import { throttlerOptions } from "../src/app.module";
 import { AuthController } from "../src/auth/auth.controller";
 import { ShareController } from "../src/share/share.controller";
 
-// Sends requests through the real guard, using the limits set on the real routes
+// Sends requests through the real guard, using the app's options and the limits set
+// on the real routes
 async function createVisitor() {
   const guard = new ThrottlerGuard(
-    { throttlers: [{ ttl: 60, limit: 100 }] },
+    throttlerOptions,
     new ThrottlerStorageService(),
     new Reflector(),
   );
@@ -57,15 +59,16 @@ for (const [controller, route] of passwordRoutes) {
   });
 }
 
-test("opening shares without a password is not limited", async (t) => {
+test("only passwords count towards the limit on a share", async (t) => {
   t.mock.timers.enable({ apis: ["Date"] });
   const send = await createVisitor();
   const open = () => send(ShareController, "getShareToken", {});
+  const tryPassword = () =>
+    send(ShareController, "getShareToken", { password: "guess" });
 
   for (let i = 0; i < 500; i++) await open();
-
-  // and doesn't use up the password attempts either
-  for (let i = 0; i < 20; i++) {
-    await send(ShareController, "getShareToken", { password: "guess" });
-  }
+  for (let i = 0; i < 20; i++) await tryPassword();
+  await open();
+  await assert.rejects(tryPassword(), ThrottlerException);
+  await open();
 });

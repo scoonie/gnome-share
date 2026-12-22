@@ -122,7 +122,7 @@ export class ShareController {
 
   @Throttle({
     default: {
-      limit: 10,
+      limit: 100, // creating a share uses two, and an office shares one address
       ttl: minutes(1),
     },
   })
@@ -134,14 +134,8 @@ export class ShareController {
   @HttpCode(200)
   @Throttle({
     default: {
-      limit: 20,
-      // Every visitor's first look at a share comes through here, even without a
-      // password. A TTL of 0 leaves those requests out of the count, so a link
-      // opened by a whole office behind one IP address doesn't block itself.
-      ttl: (context) =>
-        context.switchToHttp().getRequest<Request>().body?.password
-          ? minutes(5)
-          : 0,
+      limit: 20, // only counts passwords, see skipIf in app.module.ts
+      ttl: minutes(5),
     },
   })
   @UseGuards(ShareTokenSecurity)
