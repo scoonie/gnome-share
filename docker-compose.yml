@@ -1,6 +1,6 @@
 services:
   gnome-share:
-    image: scoonie/gnome-share # or ghcr.io/scoonie/gnome-share
+    image: ghcr.io/scoonie/gnome-share
     restart: unless-stopped
     ports:
       - 3000:3000
@@ -10,6 +10,21 @@ services:
       - "./data:/opt/app/backend/data"
       - "./data/images:/opt/app/frontend/public/img"
       # - "./config.yaml:/opt/app/config.yaml" # Add this line, if you want to configure gnome-share via config file and not via UI
+    # depends_on: # Uncomment this together with the scanner below
+    #   clamav:
+    #     condition: service_healthy
+    #     required: false # Start without the scanner if it doesn't work
 
-  # To add ClamAV, to scan your shares for malicious files,
-  # see https://github.com/scoonie/gnome-share/wiki/integrations#clamav-docker-only
+  # Uncomment this to scan uploads for malware. The app looks for a scanner named "clamav".
+  # If it's down, uploads still work but aren't scanned.
+  # Files over these limits aren't scanned. 1000M covers the app's default "Max size", so
+  # raise them if you raise that. ClamAV can't scan files over 2 GB.
+  # clamav:
+  #   image: clamav/clamav
+  #   restart: unless-stopped
+  #   environment:
+  #     - CLAMD_CONF_StreamMaxLength=1000M
+  #     - CLAMD_CONF_MaxFileSize=1000M
+  #     - CLAMD_CONF_MaxScanSize=1000M
+  #   healthcheck:
+  #     start_period: 1m # If the scanner is broken, the app waits 2 minutes instead of 7

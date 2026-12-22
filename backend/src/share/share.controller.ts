@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { Throttle } from "@nestjs/throttler";
+import { minutes, Throttle } from "@nestjs/throttler";
 import type { User } from "../generated/prisma/client";
 import { Request, Response } from "express";
 import dayjs from "dayjs";
@@ -122,8 +122,8 @@ export class ShareController {
 
   @Throttle({
     default: {
-      limit: 10,
-      ttl: 60,
+      limit: 100, // creating a share uses two, and an office shares one address
+      ttl: minutes(1),
     },
   })
   @Get("isShareIdAvailable/:id")
@@ -134,8 +134,8 @@ export class ShareController {
   @HttpCode(200)
   @Throttle({
     default: {
-      limit: 5,
-      ttl: 60,
+      limit: 20, // only counts passwords, see skipIf in app.module.ts
+      ttl: minutes(5),
     },
   })
   @UseGuards(ShareTokenSecurity)

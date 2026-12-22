@@ -36,6 +36,14 @@ environment:
   - TRUST_PROXY=true
 ```
 
+Password attempts are limited to 20 per IP address every 5 minutes. Without this
+setting, all visitors appear to come from the proxy and share one allowance.
+
+The proxy has to replace any `X-Forwarded-For` header that visitors send, or they can
+fake their address and get around the limit. Traefik does this unless
+`forwardedHeaders.insecure` is on. Going straight to port 3000 also gets around it, so
+open that port only to the proxy if you can.
+
 If the reverse proxy terminates HTTPS, also enable secure cookies in the admin
 configuration or `config.yaml`:
 
@@ -77,128 +85,24 @@ npm ci
 npm run build
 ```
 
-Regenerate the example config after changing config defaults or descriptions:
-
-```sh
-cd scripts
-npm ci
-npm run generate-example-config
-```
-
-`backend/prisma/seed/config-variables.ts` is the single source of truth for
-config metadata (keys, types, defaults, secret/locked flags). It **must** remain
-importable by `scripts/generate-example-config.ts` without generating backend
-artifacts or running `prisma generate`. Do not add imports from
-`../../src/generated/prisma/client`, instantiate `PrismaClient`, read from the
-database, or trigger any seed/backend startup side effects from that file.
-All Prisma and database usage belongs in `config.seed.ts`.
-
-## Testing and CI
-
-CI builds the backend and frontend, runs the unit and system tests, checks that a
-pull request doesn't bring in packages with known high-severity vulnerabilities,
-and verifies that `config.example.yaml` matches the generated config defaults.
-
-Backend unit tests are additive and live in `backend/test/*.spec.ts`. Existing
-Newman system tests remain in `backend/test/newman-system-tests.json`.
-
-## Quick start with Docker
-
-```sh
-docker compose up -d
-```
-
-The default compose file exposes the application on <http://localhost:3000> and
-stores data in `./data`.
-
-If you run Gnome Share behind a reverse proxy, set:
-
-```yaml
-environment:
-  - TRUST_PROXY=true
-```
-
-If the reverse proxy terminates HTTPS, also enable secure cookies in the admin
-configuration or `config.yaml`:
-
-```yaml
-general:
-  secureCookies: "true"
-```
-
-## Configuration
-
-Most settings can be changed in the admin UI. You can also mount a `config.yaml`
-file into `/opt/app/config.yaml`; see `config.example.yaml` for the supported
-keys and defaults.
-
-When a config file is present, UI editing is disabled for those settings.
-
-## Development
-
-Requirements:
-
-- Node.js 20 or newer (CI uses Node.js 24)
-- npm
-
-Backend:
+Settings are defined in `backend/prisma/seed/config-variables.ts` and described in
+`frontend/src/i18n/translations/en-US.ts`. After changing either, regenerate
+`config.example.yaml`:
 
 ```sh
 cd backend
-npm ci
-DATABASE_URL='file:./data/gnome-share.db?connection_limit=1' npx prisma generate
-npm run build
-```
-
-Frontend:
-
-```sh
-cd frontend
-npm ci
-npm run build
-```
-
-### Config example generation
-
-`scripts/generate-example-config.ts` regenerates `config.example.yaml` from the
-static config metadata in `backend/prisma/seed/config-variables.ts`.
-
-Regenerate the example config after changing config defaults or descriptions:
-
-```sh
-cd scripts
-npm ci
 npm run generate-example-config
 ```
-
-**Important:** The `scripts` CI job installs only the `scripts` package
-dependencies — it does **not** run `backend npm ci`, build the backend, or run
-`prisma generate`. This means `backend/src/generated/prisma/client` is not
-present when the script runs.
-
-To keep `scripts/generate-example-config.ts` importable from that environment,
-`backend/prisma/seed/config-variables.ts` must stay safe to import without any
-generated backend artifacts. Specifically it must only contain:
-
-- Static config metadata (`configVariables` export)
-- Local structural type definitions
-- Standard-library imports (e.g. `crypto`)
-
-Do **not** add any of the following to `config-variables.ts`:
-
-- `import … from "../../src/generated/prisma/client"` (generated, requires
-  `prisma generate`)
-- Instantiate `PrismaClient` or read from the database
-- Run seed or backend startup side effects
-
-Executable seed logic (database writes, migrations) belongs in
-`backend/prisma/seed/config.seed.ts`, which is not imported by the scripts job.
 
 ## Testing and CI
 
 CI builds the backend and frontend, runs the unit and system tests, checks that a
 pull request doesn't bring in packages with known high-severity vulnerabilities,
-and verifies that `config.example.yaml` matches the generated config defaults.
+and verifies that `config.example.yaml` matches the generated config defaults. It
+also builds the Docker image and checks that it starts.
+
+Backend unit tests are additive and live in `backend/test/*.spec.ts`. Existing
+Newman system tests remain in `backend/test/newman-system-tests.json`.
 
 ## Dependency updates
 

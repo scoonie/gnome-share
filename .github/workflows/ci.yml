@@ -45,6 +45,9 @@ jobs:
       - name: Unit Tests
         run: npm run test:unit
 
+      - name: Check That config.example.yaml Is Up To Date
+        run: npm run generate-example-config && git diff --exit-code -- ../config.example.yaml
+
       # Fails only if this pull request itself brings in a package with a known
       # high or critical vulnerability. Running npm audit here instead would block
       # every pull request, including the fix, whenever a new advisory is published.
@@ -87,27 +90,21 @@ jobs:
         if: github.event_name == 'push'
         run: npm audit --audit-level=high
 
-  validate-config-example:
-    name: Validate Generated Config Example
+  # The app is released as a Docker image, which the jobs above don't build
+  docker-image:
+    name: Build & Start Docker Image
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: ./scripts/package-lock.json
+      - name: Build Image
+        run: docker build -t gnome-share .
 
-      - name: Install Script Dependencies
-        working-directory: ./scripts
-        run: npm ci
-
-      - name: Generate Config Example
-        working-directory: ./scripts
-        run: npm run generate-example-config
-
-      - name: Verify Config Example Is Current
-        run: git diff --exit-code -- config.example.yaml
+      - name: Start It and Wait for a Page and the API
+        run: |
+          docker run -d --name gnome-share -p 3000:3000 gnome-share
+          if ! timeout 90 sh -c 'until curl -fs localhost:3000/api/health && curl -fso /dev/null localhost:3000/auth/signIn; do sleep 2; done'; then
+            docker logs gnome-share
+            exit 1
+          fi

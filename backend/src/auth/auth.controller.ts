@@ -11,7 +11,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { minutes, Throttle } from "@nestjs/throttler";
 import type { User } from "../generated/prisma/client";
 import { Request, Response } from "express";
 import { ConfigService } from "src/config/config.service";
@@ -40,7 +40,7 @@ export class AuthController {
   @Throttle({
     default: {
       limit: 20,
-      ttl: 5 * 60,
+      ttl: minutes(5),
     },
   })
   async signUp(
@@ -66,7 +66,7 @@ export class AuthController {
   @Throttle({
     default: {
       limit: 20,
-      ttl: 5 * 60,
+      ttl: minutes(5),
     },
   })
   @HttpCode(200)
@@ -92,7 +92,7 @@ export class AuthController {
   @Throttle({
     default: {
       limit: 20,
-      ttl: 5 * 60,
+      ttl: minutes(5),
     },
   })
   @HttpCode(200)
@@ -115,7 +115,7 @@ export class AuthController {
   @Throttle({
     default: {
       limit: 20,
-      ttl: 5 * 60,
+      ttl: minutes(5),
     },
   })
   @HttpCode(202)
@@ -127,7 +127,7 @@ export class AuthController {
   @Throttle({
     default: {
       limit: 20,
-      ttl: 5 * 60,
+      ttl: minutes(5),
     },
   })
   @HttpCode(204)

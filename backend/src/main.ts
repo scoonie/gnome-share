@@ -66,7 +66,9 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-  app.set("trust proxy", process.env.TRUST_PROXY === "true");
+  // Requests come through Caddy, which runs in the same container. Always trust it
+  // to pass on the visitor's address, or all visitors would share one rate limit.
+  app.set("trust proxy", process.env.TRUST_PROXY === "true" || "loopback");
 
   await fs.promises.mkdir(`${DATA_DIRECTORY}/uploads/_temp`, {
     recursive: true,

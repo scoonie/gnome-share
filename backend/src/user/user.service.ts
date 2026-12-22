@@ -20,10 +20,6 @@ export class UserService {
     return await this.prisma.user.findMany();
   }
 
-  async get(id: string) {
-    return await this.prisma.user.findUnique({ where: { id } });
-  }
-
   async create(dto: CreateUserDTO) {
     let hash: string;
 
